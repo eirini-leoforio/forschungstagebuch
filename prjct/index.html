@@ -964,13 +964,17 @@ const SUB={
   <div class="box fill"><span class="k">Wie war es mit PRJCT?</span><p>Ich freue mich sehr über deine Rückmeldung: Hat dir die App geholfen? Wo hättest du dir noch Ergänzungen gewünscht, und was ist unklar geblieben? Mir liegt es am Herzen, dass jedes Projekt bestmöglich begleitet wird, und ich freue mich, wenn das mit dieser App gelungen ist.</p><button class="btn" data-act="sub" data-t="feedback">Feedback geben</button></div>
   <p class="say">Ich wünsche dir alles Gute für deinen weiteren beruflichen und privaten Weg! Wenn dir PRJCT geholfen hat, freue ich mich, wenn du die App an andere weiterempfiehlst, die sie gebrauchen können.<br>Mascha</p>`},
  feedback(){const o=S.fb;return `${back()}<h1>Dein Feedback</h1><p class="lead">Danke, dass du dir die Zeit nimmst! Gesendet werden nur diese Antworten, deine Einträge bleiben auf deinem Gerät.</p>
-  ${FBQ.map(([k,q,c])=>c?choice(o,k,c,q):ta(o,k,q,null,3)).join("")}<button class="btn" data-act="fbSend">Per E-Mail senden</button>`}
+  ${FBQ.map(([k,q,c],i)=>c?choice(o,k,c,(i+1)+". "+q):ta(o,k,(i+1)+". "+q,null,3)).join("")}<button class="btn" data-act="fbSend">Per E-Mail senden</button>`}
 };
-const FBQ=[["oft","Wie oft hast du die App genutzt?",["mehrmals pro Woche","etwa einmal pro Woche","seltener"]],
- ["ph","Wie hilfreich sind die Phasen mit Checkliste, Stolpersteinen und Gutachter:innen-Blick? 1 = wenig, 5 = sehr",R5],
- ["wc","Wie hilfreich ist der Wochen-Check?",R5],["kk","Wie hilfreich ist der Karteikasten?",R5],
- ["gut","Was hat dir am meisten geholfen?"],["stoer","Was war unklar oder hat gestört?"],["fehlt","Was hast du vermisst?"],
- ["gesamt","Wie zufrieden bist du insgesamt?",R5]];
+const FBQ=[["oft","Wie oft nutzt du die App?",["fast täglich","mehrmals pro Woche","etwa einmal pro Woche","seltener"]],
+ ["geraet","Auf welchem Gerät nutzt du sie?",["Handy","Computer","beides"]],
+ ["phase","In welcher Phase deiner Arbeit steckst du gerade?"],
+ ["wirk","Hat die App etwas an deiner Arbeit verändert? 1 = gar nicht, 5 = deutlich",R5],
+ ["gut","Was hilft dir am meisten?"],["stoer","Was fehlt dir oder stört dich?"],
+ ["wunsch","Wenn du dir alles wünschen könntest, unabhängig davon, ob es technisch machbar ist: Was würde dir bei deiner Arbeit wirklich helfen?"],
+ ["gesamt","Wie zufrieden bist du insgesamt? 1 = gar nicht, 5 = sehr",R5],
+ ["satz","Wie würdest du die App einer Freundin in einem Satz beschreiben?"],
+ ["zitat","Darf ich deinen Satz aus Frage 9 auf meiner Website verwenden?",["ja, mit Vorname","ja, anonym","nein"]]];
 
 // ================= Fortschritt =================
 function vFortschritt(){const p=P(),t=today();const tp=Math.max(0,Math.min(1,(diffDays(p.st,t)+1)/p.N));
@@ -1058,7 +1062,7 @@ const ACT={
  amp(t){S.gl[+t.dataset.i].a=+t.dataset.v;save();keepScroll(render)},
  ich(){go("ich")},
  info(t){const [h,x]=INFOS[+t.dataset.i]||["",""];const p=$("#pop");p.querySelector("b").textContent=h;p.querySelector("p").textContent=x;p.hidden=false;p.querySelector("button").focus()},
- fbSend(){const o=S.fb;const txt="Feedback PRJCT\n\n"+FBQ.map(([k,q,c])=>q+"\n"+(c?(o[k]!=null?c[o[k]]:"–"):((o[k]||"–").trim()))).join("\n\n")+`\n\nStand: ${pct()} % · Woche ${weekNo().n} · ${Object.keys(S.wk).length} Wochen-Checks`;S.fb.sent=today();save();location.href="mailto:kontakt@drmaschakoerner.de?subject="+encodeURIComponent("Feedback PRJCT")+"&body="+encodeURIComponent(txt)},
+ fbSend(){const o=S.fb;const txt="Feedback PRJCT\n\n"+FBQ.map(([k,q,c],i)=>(i+1)+". "+q+"\n"+(c?(o[k]!=null?c[o[k]]:"–"):((o[k]||"–").trim()))).join("\n\n")+`\n\nStand: ${pct()} % · Woche ${weekNo().n} · ${Object.keys(S.wk).length} Wochen-Checks`;S.fb.sent=today();save();location.href="mailto:kontakt@drmaschakoerner.de?subject="+encodeURIComponent("Feedback PRJCT")+"&body="+encodeURIComponent(txt)},
  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="prjct-sicherung-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)},
  import(){const f=$("#imp");f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==1||!Array.isArray(d.plan))throw 0;S=Object.assign(blank(),d);saveNow();toast("Sicherung geladen");go("jetzt")}catch(e){toast("Diese Datei passt nicht.")}};r.readAsText(f.files[0])};f.click()},
  reset(){if(!confirm("Wirklich alles löschen? Das lässt sich nicht rückgängig machen."))return;try{localStorage.removeItem(KEY)}catch(e){}S=blank();view.setup=0;go("jetzt")}
@@ -1130,6 +1134,37 @@ window.addEventListener("appinstalled",function(){prompt=null;pb()});
 show(dev);
 }
 if(document.body)el();else document.addEventListener("DOMContentLoaded",el);
+})();
+
+</script>
+<script>
+window.FBH={name:"PRJCT",title:"Sechs Wochen PRJCT: Wie läuft es?",text:"Du arbeitest jetzt seit sechs Wochen mit PRJCT. Magst du mir kurz sagen, wie es dir damit geht? Deine Antworten helfen mir, die App für dich und andere noch besser zu machen. Deine Einträge bleiben dabei auf deinem Gerät.",due:function(){var t=today(),b=(S.start&&S.start<=t)?S.start:(S.created||t);if(!S.created){S.created=t;save()}return t>=addDays(b,42)}};
+/* Feedback-Hinweis (05.12.2026), gemeinsam für alle Apps.
+   Braucht: window.FBH={name:"PRJCT",text:"…",due:function(){return true/false}} sowie S, save(), sub(), today(), addDays() der App.
+   Fenster muss aktiv weggeklickt werden: Feedback geben / Später erinnern (3 Tage) / Nein, danke. Testen: ?feedbacktest */
+(function(){
+var C=window.FBH||{},N=C.name||"die App",force=location.search.indexOf("feedbacktest")>-1;
+var css='.fbh{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}'+
+'@media (min-width:600px){.fbh{align-items:center}}'+
+'.fbh-c{background:var(--bg);color:var(--ink);width:100%;max-width:440px;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}'+
+'.fbh-t{background:var(--red);color:var(--onred);padding:18px 20px 16px}.fbh-t .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}.fbh-t h2{margin:4px 0 0;font-size:21px;line-height:1.25;color:inherit}'+
+'.fbh-b{padding:16px 20px 20px}.fbh-b p{margin:0 0 16px;font-size:15px;line-height:1.5}'+
+'.fbh-b button{display:block;width:100%;padding:13px;border-radius:12px;font-size:16px;font-weight:700;margin-top:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}'+
+'.fbh-b button.p{background:var(--ink);color:var(--onink);border-color:var(--ink)}.fbh-b button.n{border:0;font-weight:400;font-size:14px;color:var(--mute);text-decoration:underline;padding:8px}';
+function due(){try{if(!S||!S.started)return false;var f=S.fb||(S.fb={});if(force)return true;if(f.sent||f.nein)return false;if(f.later&&today()<f.later)return false;return !!C.due()}catch(e){return false}}
+function show(){if(document.querySelector(".fbh")||document.querySelector(".ig"))return;
+ if(!document.getElementById("fbh-css")){var s=document.createElement("style");s.id="fbh-css";s.textContent=css;document.head.appendChild(s)}
+ var d=document.createElement("div");d.className="fbh";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","fbh-h");
+ d.innerHTML='<div class="fbh-c"><div class="fbh-t"><div class="k">Deine Meinung · etwa 3 Minuten</div><h2 id="fbh-h">'+(C.title||"Wie geht es dir mit "+N+"?")+'</h2></div><div class="fbh-b"><p>'+(C.text||"")+'</p>'+
+ '<button class="p" data-f="ja">Feedback geben</button><button data-f="spaeter">Später erinnern</button><button class="n" data-f="nein">Nein, danke</button></div></div>';
+ document.body.appendChild(d);
+ d.addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;var f=S.fb||(S.fb={}),a=b.dataset.f;
+  if(a==="spaeter")f.later=addDays(today(),3);if(a==="nein")f.nein=today();if(a==="ja")f.later=addDays(today(),7);
+  try{save()}catch(x){}d.remove();if(a==="ja"){try{sub("feedback")}catch(x){}}});
+}
+function check(){if(due())show()}
+setTimeout(check,900);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(check,600)});
 })();
 
 </script>

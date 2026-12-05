@@ -699,10 +699,10 @@ const SUB={
   <div class="q"><span class="k">Gleich einsortieren? Freiwillig</span><div class="seg">${[["d","Denken"],["k","Klären"],["f","Fleiß"]].map(([k,l])=>`<button data-act="parkArt" data-v="${k}" aria-pressed="${o.art===k}">${l}</button>`).join("")}</div>
   ${o.art?`<p class="m">Wird als ${ART[o.art]} in deine Liste übernommen.</p>`:""}</div>
   <button class="btn" data-act="parkSave">${o.art?"Als Aufgabe speichern":"Parken"}</button>`},
- feedback(){const o=S.fb;return `${back()}<div class="q"><span class="k">Freiwillig · etwa 5 Minuten</span><h1>Dein Feedback</h1></div>
+ feedback(){const o=S.fb;return `${back()}<div class="q"><span class="k">Etwa 3 Minuten</span><h1>Dein Feedback</h1></div>
   ${o.sent?`<div class="box fill"><b>Danke für dein Feedback!</b><p>In meinem Newsletter „Post mit rotem Faden“ erfährst du von neuen Angeboten und Rabatten, dazu kommen alle drei Wochen Tipps für dein Forschungsprojekt.</p><a class="btn o" href="${LINKS.nl}" target="_blank" rel="noopener">Zum Newsletter</a></div>`:""}
   <p class="m">Gesendet werden nur diese Antworten, deine Einträge bleiben auf deinem Gerät.</p>
-  ${FBQ.filter(x=>TESTV||x[0]!=="preis").map(([k,q,c])=>k==="#"?`<h3 style="margin-top:8px">${q}</h3>`:c?choice(o,k,c,null,null).replace('<div class="q">',`<div class="q"><span style="font-weight:700;font-size:14px">${q}</span>`):k==="fach"?inp(o,k,q,"z. B. Soziale Arbeit, Masterarbeit"):ta(o,k,q,null,3)).join("")}
+  ${FBQ.map(([k,q,c],i)=>{q=(i+1)+". "+q;return c?choice(o,k,c,null,null).replace('<div class="q">',`<div class="q"><span style="font-weight:700;font-size:14px">${q}</span>`):ta(o,k,q,null,3)}).join("")}
   <button class="btn" data-act="fbSend">Feedback per E-Mail senden</button>
   <p class="m">Das öffnet dein E-Mail-Programm mit deinen Antworten. Klappt das nicht, kopier den Text unten und schick ihn an kontakt@drmaschakoerner.de.</p>
   <textarea rows="5" readonly>${esc(fbText())}</textarea>`},
@@ -836,28 +836,18 @@ function vIch(){const ab=S.goal==="abgeben";
   <p class="m">Reset &amp; Flow · Dr. Mascha Körner · Forschung mit rotem Faden. Deine Einträge bleiben nur auf deinem Gerät.</p>${LEGAL}`}
 
 // ================= Feedback =================
-const FBQ=[["#","Deine Nutzung"],
- ["oft","Wie oft hast du die App in diesem Monat genutzt?",["fast täglich","mehrmals pro Woche","ein- bis zweimal pro Woche","selten"]],
- ["geraet","Auf welchem Gerät hast du sie genutzt?",["iPhone","Android","Tablet","Computer"]],
- ["ziel","Welches Ziel hast du gewählt?",["Ich will abgeben","Ich will wieder in die Spur"]],
- ["#","Einstieg und Bedienung"],
- ["start","Wie leicht war der Start? 1 = sehr schwer, 5 = sehr leicht",R5],
- ["bedien","Wie gut findest du dich in der App zurecht? 1 = gar nicht, 5 = sehr gut",R5],
- ["technik","Gab es technische Probleme oder Stellen, an denen du hängen geblieben bist?"],
- ["#","Die einzelnen Bereiche (1 = wenig hilfreich, 5 = sehr hilfreich)"],
- ["r_p1","Reset-Tage mit Anleitung",R5],["r_ci","Morgen-Check-in mit Anweisung",R5],["r_timer","Fokuszeit (Timer)",R5],["r_liste","Aufgabenliste mit drei Arten",R5],["r_fort","Fortschritt und Arbeitszeit",R5],["r_gl","Gliederung",R5],["r_hilfe","Hilfe: Karten und Selbsttest",R5],["r_woche","Wochenplan (falls genutzt)",["1","2","3","4","5","nicht genutzt"]],
- ["#","Wirkung"],
- ["wirk","Bist du mit der App aus der Blockade gekommen? 1 = gar nicht, 5 = deutlich",R5],
- ["hilf","Was hat dir am meisten geholfen?"],["stoer","Was hat dich gestört oder war unklar?"],["fehlt","Was hast du vermisst?"],
- ["#","Gesamteindruck"],
+const FBQ=[["oft","Wie oft hast du die App in diesem Monat genutzt?",["fast täglich","mehrmals pro Woche","etwa einmal pro Woche","seltener"]],
+ ["geraet","Auf welchem Gerät hast du sie genutzt?",["Handy","Computer","beides"]],
+ ["phase","In welcher Phase deiner Arbeit steckst du gerade?"],
+ ["wirk","Hat die App etwas an deiner Arbeit verändert? 1 = gar nicht, 5 = deutlich",R5],
+ ["vergl","Wie geht es dir jetzt mit deiner Arbeit im Vergleich zum Start vor 30 Tagen?",["viel schlechter","etwas schlechter","gleich","etwas besser","viel besser"]],
+ ["hilf","Was hat dir am meisten geholfen?"],["stoer","Was fehlt dir oder hat dich gestört?"],
+ ["wunsch","Wenn du dir alles wünschen könntest, unabhängig davon, ob es technisch machbar ist: Was würde dir bei deiner Arbeit wirklich helfen?"],
  ["gesamt","Wie zufrieden bist du insgesamt? 1 = gar nicht, 5 = sehr",R5],
- ["empf","Würdest du sie anderen empfehlen?",["ja","vielleicht","nein"]],
- ["preis","Was wäre dir die App (ein Monat) als Einmalkauf wert?",["unter 10 €","10–19 €","20–29 €","30 € oder mehr"]],
  ["satz","Wie würdest du die App einer Freundin in einem Satz beschreiben?"],
- ["fach","Dein Fach und die Art deiner Arbeit (freiwillig)"],
- ["zitat","Darf ich deine Antworten, z. B. deinen Satz über die App, auf meiner Website und in der Werbung verwenden?",["ja, anonym","ja, mit Vorname","ja, mit Vorname und Fach","lieber nicht"]]];
+ ["zitat","Darf ich deinen Satz aus Frage 10 auf meiner Website verwenden?",["ja, mit Vorname","ja, anonym","nein"]]];
 function fbText(){const o=S.fb;const tot=S.sessions.reduce((a,s)=>a+s.min,0);
-  return "Feedback – Reset & Flow\n\n"+FBQ.filter(x=>TESTV||x[0]!=="preis").filter(x=>x[0]!=="#").map(([k,q,c])=>q+"\n"+(c?(o[k]!=null?c[o[k]]:"–"):((o[k]||"–").trim()))).join("\n\n")
+  return "Feedback – Reset & Flow\n\n"+FBQ.map(([k,q,c],i)=>(i+1)+". "+q+"\n"+(c?(o[k]!=null?c[o[k]]:"–"):((o[k]||"–").trim()))).join("\n\n")
   +`\n\n(Automatisch: ${S.tasks.filter(t=>t.done).length} von ${S.tasks.length} Aufgaben erledigt, ${n1(tot/60)} Std. Fokuszeit, ${Object.values(S.days).filter(d=>d.ci).length} Check-ins, Wochenplan ${S.woche?"an":"aus"})`}
 
 // ================= Aktionen =================
@@ -1019,6 +1009,37 @@ window.addEventListener("appinstalled",function(){prompt=null;pb()});
 show(dev);
 }
 if(document.body)el();else document.addEventListener("DOMContentLoaded",el);
+})();
+
+</script>
+<script>
+window.FBH={name:"Reset & Flow",title:"Dein Monat ist geschafft: Wie war es?",text:"Deine 30 Tage mit Reset & Flow sind vorbei. Magst du mir kurz sagen, wie es dir damit ging? Deine Antworten helfen mir, die App noch besser zu machen. Deine Einträge bleiben dabei auf deinem Gerät.",due:function(){return today()>=plan().end}};
+/* Feedback-Hinweis (05.12.2026), gemeinsam für alle Apps.
+   Braucht: window.FBH={name:"PRJCT",text:"…",due:function(){return true/false}} sowie S, save(), sub(), today(), addDays() der App.
+   Fenster muss aktiv weggeklickt werden: Feedback geben / Später erinnern (3 Tage) / Nein, danke. Testen: ?feedbacktest */
+(function(){
+var C=window.FBH||{},N=C.name||"die App",force=location.search.indexOf("feedbacktest")>-1;
+var css='.fbh{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}'+
+'@media (min-width:600px){.fbh{align-items:center}}'+
+'.fbh-c{background:var(--bg);color:var(--ink);width:100%;max-width:440px;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}'+
+'.fbh-t{background:var(--red);color:var(--onred);padding:18px 20px 16px}.fbh-t .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}.fbh-t h2{margin:4px 0 0;font-size:21px;line-height:1.25;color:inherit}'+
+'.fbh-b{padding:16px 20px 20px}.fbh-b p{margin:0 0 16px;font-size:15px;line-height:1.5}'+
+'.fbh-b button{display:block;width:100%;padding:13px;border-radius:12px;font-size:16px;font-weight:700;margin-top:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}'+
+'.fbh-b button.p{background:var(--ink);color:var(--onink);border-color:var(--ink)}.fbh-b button.n{border:0;font-weight:400;font-size:14px;color:var(--mute);text-decoration:underline;padding:8px}';
+function due(){try{if(!S||!S.started)return false;var f=S.fb||(S.fb={});if(force)return true;if(f.sent||f.nein)return false;if(f.later&&today()<f.later)return false;return !!C.due()}catch(e){return false}}
+function show(){if(document.querySelector(".fbh")||document.querySelector(".ig"))return;
+ if(!document.getElementById("fbh-css")){var s=document.createElement("style");s.id="fbh-css";s.textContent=css;document.head.appendChild(s)}
+ var d=document.createElement("div");d.className="fbh";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","fbh-h");
+ d.innerHTML='<div class="fbh-c"><div class="fbh-t"><div class="k">Deine Meinung · etwa 3 Minuten</div><h2 id="fbh-h">'+(C.title||"Wie geht es dir mit "+N+"?")+'</h2></div><div class="fbh-b"><p>'+(C.text||"")+'</p>'+
+ '<button class="p" data-f="ja">Feedback geben</button><button data-f="spaeter">Später erinnern</button><button class="n" data-f="nein">Nein, danke</button></div></div>';
+ document.body.appendChild(d);
+ d.addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;var f=S.fb||(S.fb={}),a=b.dataset.f;
+  if(a==="spaeter")f.later=addDays(today(),3);if(a==="nein")f.nein=today();if(a==="ja")f.later=addDays(today(),7);
+  try{save()}catch(x){}d.remove();if(a==="ja"){try{sub("feedback")}catch(x){}}});
+}
+function check(){if(due())show()}
+setTimeout(check,900);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(check,600)});
 })();
 
 </script>
